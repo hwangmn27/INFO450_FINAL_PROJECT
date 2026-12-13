@@ -32,7 +32,7 @@ st.markdown(
     "**Team members:** Max Hwang, Jackson Bowmer, Michael Loar, Netra Trivedi, Sameer Dwivedy"
 )
 st.write(
-    "This app explores reliability at the four Carolinas airports -- CLT, RDU, CHS, and GSP -- "
+    "This app explores reliability at the four Carolinas airports (CLT, RDU, CHS, and GSP) "
     "using scheduled departures from August 2025 through July 2026. Use the filters in the "
     "sidebar to narrow the airports and date range; the table and charts below update to match."
 )
