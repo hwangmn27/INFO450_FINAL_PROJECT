@@ -24,9 +24,7 @@ def load_data(path: str) -> pd.DataFrame:
 
 df = load_data(DATA_PATH)
 
-# ---------------------------------------------------------------------------
 # Header
-# ---------------------------------------------------------------------------
 st.set_page_config(page_title="Carolinas Flight Reliability", layout="wide")
 
 st.title("Cleared for Departure? Flight Delays and Cancellations in the Carolinas")
@@ -39,9 +37,7 @@ st.write(
     "sidebar to narrow the airports and date range; the table and charts below update to match."
 )
 
-# ---------------------------------------------------------------------------
 # Widgets
-# ---------------------------------------------------------------------------
 st.sidebar.header("Filters")
 
 all_origins = sorted(df["Origin"].unique())
@@ -75,9 +71,7 @@ if scheduled.empty:
 completed = scheduled[(scheduled["Cancelled"] == 0) & (scheduled["Diverted"] == 0)].copy()
 completed["OnTime"] = completed["ArrDel15"].eq(0)
 
-# ---------------------------------------------------------------------------
 # Summary table
-# ---------------------------------------------------------------------------
 st.subheader("Reliability by Airport")
 
 summary = scheduled.groupby("Origin").agg(Scheduled=("Origin", "size"))
@@ -108,16 +102,11 @@ summary = summary.sort_values("On-Time %", ascending=False)
 
 st.dataframe(summary, width="stretch")
 
-# ---------------------------------------------------------------------------
 # Charts
-# ---------------------------------------------------------------------------
 col1, col2 = st.columns(2)
 
 with col1:
     st.subheader("On-Time % and Cancellation Rate by Airport")
-    # On-time % (~76-81%) and cancellation % (~2%) live on very different scales,
-    # so they get their own panels rather than sharing one axis -- on one axis the
-    # cancellation bars are nearly invisible next to the on-time bars.
     fig1, (ax1a, ax1b) = plt.subplots(1, 2, figsize=(7, 4.5))
 
     airports = summary.index
@@ -167,9 +156,3 @@ with col2:
         fig2.autofmt_xdate()
         fig2.tight_layout()
         st.pyplot(fig2, width="stretch")
-
-st.caption(
-    "On-time arrival percentage and mean arrival delay are computed over completed flights only "
-    "(Cancelled = 0 and Diverted = 0), per the project's standard definitions. Cancellation and "
-    "diversion rates are computed over all scheduled flights in the current filter."
-)
