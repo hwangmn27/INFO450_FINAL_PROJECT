@@ -115,17 +115,31 @@ col1, col2 = st.columns(2)
 
 with col1:
     st.subheader("On-Time % and Cancellation Rate by Airport")
-    fig1, ax1 = plt.subplots(figsize=(6, 4.5))
-    x = np.arange(len(summary))
-    width = 0.35
-    ax1.bar(x - width / 2, summary["On-Time %"], width, label="On-time %", color="#4c72b0")
-    ax1.bar(x + width / 2, summary["Cancellation %"], width, label="Cancelled %", color="#c44e52")
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(summary.index)
-    ax1.set_xlabel("Departure airport")
-    ax1.set_ylabel("Percent")
-    ax1.set_title("On-Time Arrival % and Cancellation Rate by Airport")
-    ax1.legend()
+    # On-time % (~76-81%) and cancellation % (~2%) live on very different scales,
+    # so they get their own panels rather than sharing one axis -- on one axis the
+    # cancellation bars are nearly invisible next to the on-time bars.
+    fig1, (ax1a, ax1b) = plt.subplots(1, 2, figsize=(7, 4.5))
+
+    airports = summary.index
+    x = np.arange(len(airports))
+
+    bars_a = ax1a.bar(x, summary["On-Time %"], width=0.6, color="#257de0")
+    ax1a.set_ylim(0, 100)
+    ax1a.set_xticks(x)
+    ax1a.set_xticklabels(airports)
+    ax1a.set_ylabel("Percent")
+    ax1a.set_title("On-Time %")
+    ax1a.bar_label(bars_a, fmt="%.1f", padding=2, fontsize=8)
+
+    bars_b = ax1b.bar(x, summary["Cancellation %"], width=0.6, color="#ec4647")
+    cancel_max = summary["Cancellation %"].max()
+    ax1b.set_ylim(0, cancel_max * 1.3 if pd.notna(cancel_max) and cancel_max > 0 else 1)
+    ax1b.set_xticks(x)
+    ax1b.set_xticklabels(airports)
+    ax1b.set_title("Cancellation %")
+    ax1b.bar_label(bars_b, fmt="%.2f", padding=2, fontsize=8)
+
+    fig1.supxlabel("Departure airport")
     fig1.tight_layout()
     st.pyplot(fig1, width="stretch")
 
