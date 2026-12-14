@@ -1,5 +1,5 @@
 """
-Cleared for Departure? Flight Delays and Cancellations in the Carolinas
+Flight Delays and Cancellations in the Carolinas
 INFO 450 -- Phase 6: Streamlit App
 
 Team members: Max Hwang, Jackson Bowmer, Michael Loar, Netra Trivedi, Sameer Dwivedy
