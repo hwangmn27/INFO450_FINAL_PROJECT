@@ -12,8 +12,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import streamlit as st
 
-st.set_page_config(page_title="Carolinas Flight Reliability", layout="wide")
-
 # ---------------------------------------------------------------------------
 # Load the cleaned data
 # ---------------------------------------------------------------------------
@@ -29,23 +27,23 @@ st.markdown(
 )
 st.write(
     "This app explores reliability at the four Carolinas airports -- CLT, RDU, CHS, and GSP -- "
-    "using scheduled departures from August 2025 through July 2026. Use the filters in the "
-    "sidebar to narrow the airports and date range; the table and charts below update to match."
+    "using scheduled departures from August 2025 through July 2026. Use the filters below to "
+    "narrow the airports and date range; the table and charts update to match."
 )
 
 # ---------------------------------------------------------------------------
 # Widgets
 # ---------------------------------------------------------------------------
-st.sidebar.header("Filters")
+st.header("Filters")
 
 airport_list = sorted(df["Origin"].unique())
-selected_airports = st.sidebar.multiselect(
+selected_airports = st.multiselect(
     "Departure airport", airport_list, default=airport_list
 )
 
 earliest_date = df["FlightDate"].min().date()
 latest_date = df["FlightDate"].max().date()
-date_range = st.sidebar.slider(
+date_range = st.slider(
     "Flight date range",
     min_value=earliest_date,
     max_value=latest_date,
@@ -74,7 +72,7 @@ completed = scheduled[(scheduled["Cancelled"] == 0) & (scheduled["Diverted"] == 
 # ---------------------------------------------------------------------------
 # Summary table: one row per airport
 # ---------------------------------------------------------------------------
-st.subheader("Reliability by Airport")
+st.header("Reliability by Airport")
 
 table_rows = []
 for airport in selected_airports:
@@ -108,54 +106,49 @@ for airport in selected_airports:
     })
 
 summary_table = pd.DataFrame(table_rows).sort_values("On-Time %", ascending=False)
-st.dataframe(summary_table, width="stretch")
+st.table(summary_table)
 
 # ---------------------------------------------------------------------------
-# Chart 1: On-time % and cancellation % by airport (two separate panels,
-# since the two metrics are on very different scales)
+# Chart 1: on-time % and cancellation % by airport
+# (two subplots, not one shared axis, because the two measures are on very
+# different scales -- on-time is roughly 75-80% and cancellation is roughly
+# 2%, so on a shared axis the cancellation bars would be too small to read)
 # ---------------------------------------------------------------------------
-col1, col2 = st.columns(2)
+st.header("On-Time % and Cancellation Rate by Airport")
 
-with col1:
-    st.subheader("On-Time % and Cancellation Rate by Airport")
+fig1, (ax1, ax2) = plt.subplots(1, 2)
 
-    fig1, (ax1, ax2) = plt.subplots(1, 2, figsize=(7, 4.5))
+ax1.bar(summary_table["Origin"], summary_table["On-Time %"])
+ax1.set_title("On-Time %")
+ax1.set_ylim(0, 100)
 
-    ax1.bar(summary_table["Origin"], summary_table["On-Time %"], color="steelblue")
-    ax1.set_title("On-Time %")
-    ax1.set_ylim(0, 100)
-    ax1.set_ylabel("Percent")
+ax2.bar(summary_table["Origin"], summary_table["Cancellation %"])
+ax2.set_title("Cancellation %")
 
-    ax2.bar(summary_table["Origin"], summary_table["Cancellation %"], color="indianred")
-    ax2.set_title("Cancellation %")
-
-    fig1.tight_layout()
-    st.pyplot(fig1, width="stretch")
+fig1.tight_layout()
+st.pyplot(fig1)
 
 # ---------------------------------------------------------------------------
 # Chart 2: daily average arrival delay, with a 7-day rolling average
 # ---------------------------------------------------------------------------
-with col2:
-    st.subheader("Daily Average Arrival Delay")
+st.header("Daily Average Arrival Delay")
 
-    if len(completed) == 0:
-        st.info("No completed flights in this selection to chart.")
-    else:
-        daily_avg = completed.groupby("FlightDate")["ArrDelay"].mean()
-        daily_avg = daily_avg.sort_index()
-        rolling_avg = daily_avg.rolling(window=7, min_periods=1).mean()
+if len(completed) == 0:
+    st.info("No completed flights in this selection to chart.")
+else:
+    daily_avg = completed.groupby("FlightDate")["ArrDelay"].mean()
+    daily_avg = daily_avg.sort_index()
+    rolling_avg = daily_avg.rolling(window=7, min_periods=1).mean()
 
-        fig2, ax3 = plt.subplots(figsize=(6, 4.5))
-        ax3.plot(daily_avg.index, daily_avg.values, color="lightgray", label="Daily average")
-        ax3.plot(rolling_avg.index, rolling_avg.values, color="darkorange", linewidth=2,
-                  label="7-day rolling average")
-        ax3.axhline(0, color="black", linewidth=0.5)
-        ax3.set_xlabel("Flight date")
-        ax3.set_ylabel("Average arrival delay (min)")
-        ax3.legend()
-        fig2.autofmt_xdate()
-        fig2.tight_layout()
-        st.pyplot(fig2, width="stretch")
+    fig3, ax3 = plt.subplots()
+    ax3.plot(daily_avg.index, daily_avg.values, label="Daily average")
+    ax3.plot(rolling_avg.index, rolling_avg.values, label="7-day rolling average")
+    ax3.axhline(0, color="black", linewidth=0.5)
+    ax3.set_xlabel("Flight date")
+    ax3.set_ylabel("Average arrival delay (min)")
+    ax3.legend()
+    fig3.autofmt_xdate()
+    st.pyplot(fig3)
 
 st.caption(
     "On-time arrival percentage and mean arrival delay are computed over completed flights only "
