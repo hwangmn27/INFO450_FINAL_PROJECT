@@ -12,6 +12,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import streamlit as st
 
+
 df = pd.read_csv("data/flights_clean.csv")
 df["FlightDate"] = pd.to_datetime(df["FlightDate"])
 
@@ -19,6 +20,11 @@ df["FlightDate"] = pd.to_datetime(df["FlightDate"])
 st.title("Cleared for Departure? Flight Delays and Cancellations in the Carolinas")
 st.markdown(
     "**Team members:** Max Hwang, Jackson Bowmer, Michael Loar, Netra Trivedi, Sameer Dwivedy"
+)
+st.write(
+    "This app explores reliability at the four Carolinas airports -- CLT, RDU, CHS, and GSP -- "
+    "using scheduled departures from August 2025 through July 2026. Use the filters below to "
+    "narrow the airports and date range; the table and charts update to match."
 )
 
 
@@ -51,6 +57,7 @@ scheduled = scheduled[(scheduled["FlightDate"] >= start_date) & (scheduled["Flig
 if len(scheduled) == 0:
     st.warning("No flights match the current filters.")
     st.stop()
+
 
 completed = scheduled[(scheduled["Cancelled"] == 0) & (scheduled["Diverted"] == 0)]
 
@@ -91,9 +98,11 @@ for airport in selected_airports:
 summary_table = pd.DataFrame(table_rows).sort_values("On-Time %", ascending=False)
 st.table(summary_table)
 
+
 chart_col1, chart_col2 = st.columns(2)
 
 with chart_col1:
+    
     st.header("On-Time % and Cancellation Rate by Airport")
 
     fig1, (ax1, ax2) = plt.subplots(1, 2, figsize=(6, 3))
@@ -109,6 +118,7 @@ with chart_col1:
     st.pyplot(fig1)
 
 with chart_col2:
+    
     st.header("Monthly Average Arrival Delay")
 
     if len(completed) == 0:
