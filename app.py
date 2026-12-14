@@ -15,13 +15,14 @@ import streamlit as st
 df = pd.read_csv("data/flights_clean.csv")
 df["FlightDate"] = pd.to_datetime(df["FlightDate"])
 
+
 # Header
 st.title("Cleared for Departure? Flight Delays and Cancellations in the Carolinas")
 st.markdown(
     "**Team members:** Max Hwang, Jackson Bowmer, Michael Loar, Netra Trivedi, Sameer Dwivedy"
 )
 st.write(
-    "This app explores reliability at the four Carolinas airports (CLT, RDU, CHS, and GSP) "
+    "This app explores reliability at the four Carolinas airports -- CLT, RDU, CHS, and GSP -- "
     "using scheduled departures from August 2025 through July 2026. Use the filters below to "
     "narrow the airports and date range; the table and charts update to match."
 )
@@ -124,22 +125,21 @@ with chart_col1:
     st.pyplot(fig1)
 
 with chart_col2:
-    # Daily average arrival delay, with a 7-day rolling average
-    st.header("Daily Average Arrival Delay")
+    # Monthly average arrival delay. Grouped by month the same way Phase 4's
+    # monthly cancellation rate chart is, so this reads as ~12 clean bars
+    # instead of a noisy daily line -- no rolling average needed, since
+    # aggregating to months already smooths out the day-to-day noise.
+    st.header("Monthly Average Arrival Delay")
 
     if len(completed) == 0:
         st.info("No completed flights in this selection to chart.")
     else:
-        daily_avg = completed.groupby("FlightDate")["ArrDelay"].mean()
-        daily_avg = daily_avg.sort_index()
-        rolling_avg = daily_avg.rolling(window=7, min_periods=1).mean()
+        monthly_avg = completed.groupby(completed["FlightDate"].dt.to_period("M"))["ArrDelay"].mean()
 
         fig3, ax3 = plt.subplots(figsize=(6, 3))
-        ax3.plot(daily_avg.index, daily_avg.values, label="Daily average")
-        ax3.plot(rolling_avg.index, rolling_avg.values, label="7-day rolling average")
-        ax3.axhline(0, color="black", linewidth=0.5)
-        ax3.set_xlabel("Flight date")
+        ax3.bar(monthly_avg.index.astype(str), monthly_avg.values, edgecolor="black")
+        ax3.set_xlabel("Month")
         ax3.set_ylabel("Average arrival delay (min)")
-        ax3.legend()
-        fig3.autofmt_xdate()
+        plt.setp(ax3.get_xticklabels(), rotation=45, ha="right")
+        fig3.tight_layout()
         st.pyplot(fig3)
