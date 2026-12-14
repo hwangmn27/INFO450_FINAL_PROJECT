@@ -109,46 +109,49 @@ summary_table = pd.DataFrame(table_rows).sort_values("On-Time %", ascending=Fals
 st.table(summary_table)
 
 # ---------------------------------------------------------------------------
-# Chart 1: on-time % and cancellation % by airport
-# (two subplots, not one shared axis, because the two measures are on very
-# different scales -- on-time is roughly 75-80% and cancellation is roughly
-# 2%, so on a shared axis the cancellation bars would be too small to read)
+# Charts, side by side so each one is smaller
 # ---------------------------------------------------------------------------
-st.header("On-Time % and Cancellation Rate by Airport")
+chart_col1, chart_col2 = st.columns(2)
 
-fig1, (ax1, ax2) = plt.subplots(1, 2)
+with chart_col1:
+    # On-time % and cancellation % by airport, as two subplots rather than
+    # one shared axis, because the two measures are on very different
+    # scales -- on-time is roughly 75-80% and cancellation is roughly 2%,
+    # so on a shared axis the cancellation bars would be too small to read.
+    st.header("On-Time % and Cancellation Rate by Airport")
 
-ax1.bar(summary_table["Origin"], summary_table["On-Time %"])
-ax1.set_title("On-Time %")
-ax1.set_ylim(0, 100)
+    fig1, (ax1, ax2) = plt.subplots(1, 2, figsize=(6, 3))
 
-ax2.bar(summary_table["Origin"], summary_table["Cancellation %"])
-ax2.set_title("Cancellation %")
+    ax1.bar(summary_table["Origin"], summary_table["On-Time %"])
+    ax1.set_title("On-Time %")
+    ax1.set_ylim(0, 100)
 
-fig1.tight_layout()
-st.pyplot(fig1)
+    ax2.bar(summary_table["Origin"], summary_table["Cancellation %"])
+    ax2.set_title("Cancellation %")
 
-# ---------------------------------------------------------------------------
-# Chart 2: daily average arrival delay, with a 7-day rolling average
-# ---------------------------------------------------------------------------
-st.header("Daily Average Arrival Delay")
+    fig1.tight_layout()
+    st.pyplot(fig1)
 
-if len(completed) == 0:
-    st.info("No completed flights in this selection to chart.")
-else:
-    daily_avg = completed.groupby("FlightDate")["ArrDelay"].mean()
-    daily_avg = daily_avg.sort_index()
-    rolling_avg = daily_avg.rolling(window=7, min_periods=1).mean()
+with chart_col2:
+    # Daily average arrival delay, with a 7-day rolling average
+    st.header("Daily Average Arrival Delay")
 
-    fig3, ax3 = plt.subplots()
-    ax3.plot(daily_avg.index, daily_avg.values, label="Daily average")
-    ax3.plot(rolling_avg.index, rolling_avg.values, label="7-day rolling average")
-    ax3.axhline(0, color="black", linewidth=0.5)
-    ax3.set_xlabel("Flight date")
-    ax3.set_ylabel("Average arrival delay (min)")
-    ax3.legend()
-    fig3.autofmt_xdate()
-    st.pyplot(fig3)
+    if len(completed) == 0:
+        st.info("No completed flights in this selection to chart.")
+    else:
+        daily_avg = completed.groupby("FlightDate")["ArrDelay"].mean()
+        daily_avg = daily_avg.sort_index()
+        rolling_avg = daily_avg.rolling(window=7, min_periods=1).mean()
+
+        fig3, ax3 = plt.subplots(figsize=(6, 3))
+        ax3.plot(daily_avg.index, daily_avg.values, label="Daily average")
+        ax3.plot(rolling_avg.index, rolling_avg.values, label="7-day rolling average")
+        ax3.axhline(0, color="black", linewidth=0.5)
+        ax3.set_xlabel("Flight date")
+        ax3.set_ylabel("Average arrival delay (min)")
+        ax3.legend()
+        fig3.autofmt_xdate()
+        st.pyplot(fig3)
 
 st.caption(
     "On-time arrival percentage and mean arrival delay are computed over completed flights only "
