@@ -12,28 +12,22 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import streamlit as st
 
-# ---------------------------------------------------------------------------
-# Load the cleaned data
-# ---------------------------------------------------------------------------
 df = pd.read_csv("data/flights_clean.csv")
 df["FlightDate"] = pd.to_datetime(df["FlightDate"])
 
-# ---------------------------------------------------------------------------
 # Header
-# ---------------------------------------------------------------------------
 st.title("Cleared for Departure? Flight Delays and Cancellations in the Carolinas")
 st.markdown(
     "**Team members:** Max Hwang, Jackson Bowmer, Michael Loar, Netra Trivedi, Sameer Dwivedy"
 )
 st.write(
-    "This app explores reliability at the four Carolinas airports -- CLT, RDU, CHS, and GSP -- "
+    "This app explores reliability at the four Carolinas airports (CLT, RDU, CHS, and GSP) "
     "using scheduled departures from August 2025 through July 2026. Use the filters below to "
     "narrow the airports and date range; the table and charts update to match."
 )
 
-# ---------------------------------------------------------------------------
+
 # Widgets
-# ---------------------------------------------------------------------------
 st.header("Filters")
 
 airport_list = sorted(df["Origin"].unique())
@@ -52,9 +46,8 @@ date_range = st.slider(
 start_date = pd.Timestamp(date_range[0])
 end_date = pd.Timestamp(date_range[1])
 
-# ---------------------------------------------------------------------------
+
 # Apply filters
-# ---------------------------------------------------------------------------
 if len(selected_airports) == 0:
     st.warning("Please select at least one airport.")
     st.stop()
@@ -69,9 +62,8 @@ if len(scheduled) == 0:
 # Completed flights = not cancelled and not diverted (per the project's Standard Definitions)
 completed = scheduled[(scheduled["Cancelled"] == 0) & (scheduled["Diverted"] == 0)]
 
-# ---------------------------------------------------------------------------
+
 # Summary table: one row per airport
-# ---------------------------------------------------------------------------
 st.header("Reliability by Airport")
 
 table_rows = []
@@ -108,9 +100,8 @@ for airport in selected_airports:
 summary_table = pd.DataFrame(table_rows).sort_values("On-Time %", ascending=False)
 st.table(summary_table)
 
-# ---------------------------------------------------------------------------
+
 # Charts, side by side so each one is smaller
-# ---------------------------------------------------------------------------
 chart_col1, chart_col2 = st.columns(2)
 
 with chart_col1:
@@ -152,9 +143,3 @@ with chart_col2:
         ax3.legend()
         fig3.autofmt_xdate()
         st.pyplot(fig3)
-
-st.caption(
-    "On-time arrival percentage and mean arrival delay are computed over completed flights only "
-    "(Cancelled = 0 and Diverted = 0), per the project's standard definitions. Cancellation and "
-    "diversion rates are computed over all scheduled flights in the current filter."
-)
